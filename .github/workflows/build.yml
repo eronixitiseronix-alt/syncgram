@@ -1,0 +1,99 @@
+name: Build SyncGram APK
+
+on:
+  push:
+    branches: [ master, main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk/*
+          df -h
+
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install Android SDK 36, NDK 27.2, CMake 3.22.1
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;27.2.12479018" \
+            "cmake;3.22.1"
+
+      - name: Inject Telegram API credentials from Secrets (if provided)
+        env:
+          TG_APP_ID: ${{ secrets.APP_ID }}
+          TG_APP_HASH: ${{ secrets.APP_HASH }}
+        run: |
+          if [ -n "$TG_APP_ID" ] && [ -n "$TG_APP_HASH" ]; then
+            sed -i "s/public static int APP_ID = .*;/public static int APP_ID = ${TG_APP_ID};/" TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+            sed -i "s/public static String APP_HASH = .*;/public static String APP_HASH = \"${TG_APP_HASH}\";/" TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+            echo "Injected custom APP_ID and APP_HASH from GitHub Secrets."
+          else
+            echo "Using default BuildVars credentials (you can set APP_ID and APP_HASH in Repository Secrets)."
+          fi
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Build SyncGram Standalone APK
+        run: |
+          ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone --stacktrace --no-daemon -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"
+
+      - name: Locate built APK
+        id: find_apk
+        run: |
+          APK_PATH=$(find TMessagesProj_AppStandalone/build/outputs/apk -name "*.apk" | head -n 1)
+          echo "Found APK: $APK_PATH"
+          mkdir -p dist
+          cp "$APK_PATH" dist/SyncGram.apk
+          echo "apk_path=dist/SyncGram.apk" >> $GITHUB_OUTPUT
+
+      - name: Upload SyncGram APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SyncGram-APK
+          path: dist/SyncGram.apk
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: syncgram-latest
+          name: SyncGram Latest Build
+          body: |
+            Автоматическая сборка **SyncGram** (на чистых исходниках официального Telegram Android).
+
+            ### Фичи:
+            - **Ghost Mode**: скрытие онлайна, «печатает», галочек прочтения
+            - **Анонимный просмотр историй**: без отправки отметки о просмотре
+            - **Анти-удаление и история правок**: сохранение удалённых сообщений с пометкой `🗑`
+            - **Сохранение чужих историй**: скачивание в галерею и снятие запрета на скриншоты
+            - **Сохранение сгорающих фото/видео (TTL)**: кнопка сохранения в просмотрщике и снятие `FLAG_SECURE`
+            - **Liquid Glass**: стеклянный эффект для панелей, шапки и поля ввода
+            - **Баннеры**: кастомные градиентные баннеры в профиле + скрытие рекламных баннеров Telegram
+          files: dist/SyncGram.apk
+          overwrite_files: true
