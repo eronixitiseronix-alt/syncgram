@@ -53,6 +53,18 @@ jobs:
             echo "Using default BuildVars credentials (you can set APP_ID and APP_HASH in Repository Secrets)."
           fi
 
+      - name: Cache native C++/CMake build (.cxx)
+        uses: actions/cache@v4
+        with:
+          path: |
+            TMessagesProj/.cxx
+            TMessagesProj/build/intermediates/cxx
+            TMessagesProj_AppStandalone/.cxx
+            TMessagesProj_AppStandalone/build/intermediates/cxx
+          key: cxx-arm64-${{ hashFiles('.gitmodules', 'TMessagesProj/jni/CMakeLists.txt') }}
+          restore-keys: |
+            cxx-arm64-
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
@@ -61,7 +73,7 @@ jobs:
 
       - name: Build SyncGram Standalone APK
         run: |
-          ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone --stacktrace --no-daemon -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"
+          ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone --parallel --build-cache --stacktrace --no-daemon -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"
 
       - name: Locate built APK
         id: find_apk
