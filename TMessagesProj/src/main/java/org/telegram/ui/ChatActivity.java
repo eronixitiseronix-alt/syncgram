@@ -17,6 +17,8 @@ import static org.telegram.messenger.LocaleController.getString;
 import static org.telegram.ui.bots.AffiliateProgramFragment.percents;
 
 import android.Manifest;
+import org.telegram.syncgram.SyncGramConfig;
+import org.telegram.syncgram.SyncGramMessageStore;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
@@ -5417,6 +5419,10 @@ public class ChatActivity extends BaseFragment implements
                         ) * pullingDownAnimateProgress;
                     }
 
+                    if (SyncGramConfig.isDisableNextChannelSwipeEnabled()) {
+                        c.restore();
+                        return;
+                    }
                     c.translate(0, getMeasuredHeight() - blurredViewBottomOffset - transitionOffset);
                     if (pullingDownDrawable == null) {
                         pullingDownDrawable = new ChatPullingDownDrawable(currentAccount, fragmentView, dialog_id, dialogFolderId, dialogFilterId, getTopicId(), themeDelegate);
@@ -34959,6 +34965,34 @@ public class ChatActivity extends BaseFragment implements
         }
         boolean preserveDim = false;
         switch (option) {
+            case 9001: {
+                final java.util.List<SyncGramMessageStore.EditEntry> history = SyncGramMessageStore.getEditHistory(currentAccount, selectedObject.getDialogId(), selectedObject.getId());
+                StringBuilder sb = new StringBuilder();
+                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd.MM HH:mm:ss", java.util.Locale.getDefault());
+                for (int i = 0; i < history.size(); i++) {
+                    SyncGramMessageStore.EditEntry e = history.get(i);
+                    sb.append("#").append(i + 1).append(" (").append(sdf.format(new java.util.Date(e.editedAt))).append("):\n")
+                      .append(e.oldText).append("\n\n");
+                }
+                if (sb.length() == 0) {
+                    sb.append("История правок для этого сообщения пуста.");
+                }
+                final String finalText = sb.toString().trim();
+                new AlertDialog.Builder(getParentActivity())
+                        .setTitle("История правок (SyncGram)")
+                        .setMessage(finalText)
+                        .setPositiveButton("Скопировать", (d, w) -> {
+                            AndroidUtilities.addToClipboard(finalText);
+                            BulletinFactory.of(this).createCopyBulletin("История скопирована").show();
+                        })
+                        .setNegativeButton("Закрыть", null)
+                        .show();
+                break;
+            }
+            case 9002: {
+                scrollToMessageId(1, 0, false, 0, false, 0);
+                break;
+            }
             case OPTION_RETRY: {
                 final MessageObject object = selectedObject;
                 final MessageObject.GroupedMessages group = selectedObjectGroup;
@@ -47749,6 +47783,14 @@ public class ChatActivity extends BaseFragment implements
                     options.add(OPTION_COPY);
                     icons.add(R.drawable.msg_copy);
                 }
+                if (SyncGramConfig.isSaveEditHistoryEnabled() && !SyncGramMessageStore.getEditHistory(currentAccount, selectedObject.getDialogId(), selectedObject.getId()).isEmpty()) {
+                    items.add("История правок");
+                    options.add(9001);
+                    icons.add(R.drawable.msg_edit);
+                }
+                items.add("В начало чата");
+                options.add(9002);
+                icons.add(R.drawable.msg_calendar2);
                 if (!isThreadChat() && chatMode != MODE_SCHEDULED && currentChat != null && primaryMessage != null && (currentChat.has_link || primaryMessage.hasReplies()) && currentChat.megagroup && primaryMessage.canViewThread()) {
                     if (primaryMessage.hasReplies()) {
                         items.add(LocaleController.formatPluralString("ViewReplies", primaryMessage.getRepliesCount()));

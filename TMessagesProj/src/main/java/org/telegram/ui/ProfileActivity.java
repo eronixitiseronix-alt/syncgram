@@ -1394,7 +1394,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             }
             if (y1 != 0) {
                 if (SyncGramConfig.isCustomBannerEnabled()) {
-                    SyncGramBannerView.drawBannerBackground(canvas, getMeasuredWidth(), y1);
+                    SyncGramBannerView.drawBannerBackground(canvas, getMeasuredWidth(), y1, this);
                 } else {
                     paint.setColor(currentColor);
                     updateBackgroundPaint();
@@ -2752,6 +2752,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     presentFragment(fragment);
                 } else if (id == share) {
                     onShareClicked();
+                } else if (id == 9200) {
+                    long targetId = userId != 0 ? userId : chatId;
+                    if (targetId != 0) {
+                        AndroidUtilities.addToClipboard(String.valueOf(targetId));
+                        BulletinFactory.of(ProfileActivity.this).createCopyBulletin("ID " + targetId + " скопирован").show();
+                    }
                 } else if (id == add_shortcut) {
                     try {
                         long did;
@@ -12375,6 +12381,25 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
         Context context = actionBar.getContext();
         otherItem.removeAllSubItems();
+        if (SyncGramConfig.isShowUserIdsEnabled()) {
+            long targetId = userId != 0 ? userId : chatId;
+            if (targetId != 0) {
+                int dcId = 0;
+                if (userId != 0) {
+                    TLRPC.User u = getMessagesController().getUser(userId);
+                    if (u != null && u.photo != null) {
+                        dcId = u.photo.dc_id;
+                    }
+                } else if (chatId != 0) {
+                    TLRPC.Chat c = getMessagesController().getChat(chatId);
+                    if (c != null && c.photo != null) {
+                        dcId = c.photo.dc_id;
+                    }
+                }
+                String label = dcId > 0 ? ("ID: " + targetId + " (DC " + dcId + ")") : ("ID: " + targetId);
+                otherItem.addSubItem(9200, R.drawable.msg_copy, label);
+            }
+        }
         animatingItem = null;
 
         editItemVisible = false;

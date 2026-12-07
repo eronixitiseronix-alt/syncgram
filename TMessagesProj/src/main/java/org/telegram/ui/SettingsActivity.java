@@ -532,7 +532,11 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         titleView.setText(UserObject.getUserName(user));
         final StringBuilder sb = new StringBuilder();
         if (user != null) {
-            sb.append(PhoneFormat.getInstance().format("+" + user.phone));
+            if (SyncGramConfig.isHidePhoneNumberEnabled()) {
+                sb.append("Скрыт");
+            } else {
+                sb.append(PhoneFormat.getInstance().format("+" + user.phone));
+            }
         }
         final String username = UserObject.getPublicUsername(user);
         if (username != null) {
@@ -797,7 +801,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
-        items.add(SettingCell.Factory.of(100, 0xFF7B2CBF, 0xFF00BBF9, R.drawable.settings_features, "SyncGram Settings", SyncGramConfig.ghostMode ? "Ghost Mode ON • Liquid Glass" : "Ghost Mode, Anti-Delete, Liquid Glass"));
+        items.add(SettingCell.Factory.of(100, 0xFF7B2CBF, 0xFF00BBF9, R.drawable.settings_features, "SyncGram Settings", SyncGramConfig.ghostMode ? "Ghost Mode ON • Liquid Glass 2.0" : "Ghost Mode, Баннеры, Liquid Glass, 64 акк."));
         items.add(UItem.asShadow(null));
 
         items.add(SettingCell.Factory.of(1, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_account, getString(R.string.SettingsAccount), getString(R.string.SettingsAccountInfo)));

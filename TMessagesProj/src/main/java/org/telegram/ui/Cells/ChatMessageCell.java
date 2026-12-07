@@ -15666,6 +15666,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
      * time it is (an album's), `editDate` the latest edit. Also a widget's estimate of the corner its time takes
      * before a cell lays it out (RichWidgetBlock#estimateSafeArea).
      */
+    private static String formatSyncGramTime(int dateSeconds) {
+        if (SyncGramConfig.isShowSecondsEnabled()) {
+            return new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(new java.util.Date((long) dateSeconds * 1000L));
+        }
+        return LocaleController.getInstance().getFormatterDay().format((long) dateSeconds * 1000L);
+    }
+
     public static String timeString(MessageObject current, MessageObject message, boolean edited, int editDate) {
         String deletedPrefix = (current != null && SyncGramMessageStore.isDeleted(current.currentAccount, current.getDialogId(), current.getId()))
                 ? SyncGramConfig.deletedMessageMark + " "
@@ -15675,9 +15682,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         } else if (current.scheduled && current.messageOwner.date == 0x7FFFFFFE) {
             return "";
         } else if (current.realDate != 0) {
-            return deletedPrefix + LocaleController.formatSmallDateChat(current.realDate) + ", " + LocaleController.getInstance().getFormatterDay().format((long) (current.realDate) * 1000);
+            return deletedPrefix + LocaleController.formatSmallDateChat(current.realDate) + ", " + formatSyncGramTime(current.realDate);
         } else if (current.isRepostPreview) {
-            return deletedPrefix + LocaleController.formatSmallDateChat(message.messageOwner.date) + ", " + LocaleController.getInstance().getFormatterDay().format((long) (message.messageOwner.date) * 1000);
+            return deletedPrefix + LocaleController.formatSmallDateChat(message.messageOwner.date) + ", " + formatSyncGramTime(message.messageOwner.date);
         } else if (edited) {
             if (AppGlobalConfig.getInstance(current.currentAccount).messagePrimaryEditedDate.get()) {
                 if (editDate == 0 && current.isEditing()) {
@@ -15685,7 +15692,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 }
                 return deletedPrefix + LocaleController.formatPmEditedDate(editDate);
             }
-            return deletedPrefix + getString(R.string.EditedMessage) + " " + LocaleController.getInstance().getFormatterDay().format((long) (message.messageOwner.date) * 1000);
+            return deletedPrefix + getString(R.string.EditedMessage) + " " + formatSyncGramTime(message.messageOwner.date);
         } else if (current.isSaved && current.messageOwner.fwd_from != null && (current.messageOwner.fwd_from.date != 0 || current.messageOwner.fwd_from.saved_date != 0)
                 // A widget keeps its time alone in Saved Messages: the pill over its corner stays short.
                 && !(MessageObject.getMedia(current.messageOwner) instanceof TLRPC.TL_messageMediaWidget)) {
@@ -15695,7 +15702,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
             return deletedPrefix + LocaleController.formatSeenDate(date);
         }
-        return deletedPrefix + LocaleController.getInstance().getFormatterDay().format((long) (message.messageOwner.date) * 1000);
+        return deletedPrefix + formatSyncGramTime(message.messageOwner.date);
     }
 
     void measureTime(MessageObject messageObject) {

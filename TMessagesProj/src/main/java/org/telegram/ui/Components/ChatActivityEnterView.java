@@ -16,6 +16,7 @@ import static org.telegram.messenger.LocaleController.getString;
 import static org.telegram.ui.LaunchActivity.getLastFragment;
 
 import android.Manifest;
+import org.telegram.syncgram.SyncGramConfig;
 import org.telegram.syncgram.SyncGramGlassHelper;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -19544,7 +19545,9 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     @Override
     protected void dispatchDraw(Canvas canvas) {
-        SyncGramGlassHelper.drawLiquidGlassOverlay(canvas, getMeasuredWidth(), getMeasuredHeight(), true, false);
+        if (SyncGramConfig.isLiquidGlassInputBarEnabled()) {
+            SyncGramGlassHelper.drawLiquidGlassOverlay(canvas, getMeasuredWidth(), getMeasuredHeight(), true, false);
+        }
         if (emojiView == null || emojiView.getVisibility() != View.VISIBLE || emojiView.getStickersExpandOffset() == 0) {
             super.dispatchDraw(canvas);
             if (newVoiceActive && audioTimelineView != null && audioTimelineView.getTrimProgress() > 0) {

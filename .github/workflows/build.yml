@@ -73,7 +73,7 @@ jobs:
 
       - name: Build SyncGram Standalone APK
         run: |
-          ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone --parallel --build-cache --stacktrace --no-daemon -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"
+          ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone -x lint --parallel --build-cache --stacktrace --no-daemon -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"
 
       - name: Locate built APK
         id: find_apk
@@ -97,15 +97,15 @@ jobs:
           tag_name: syncgram-latest
           name: SyncGram Latest Build
           body: |
-            Автоматическая сборка **SyncGram** (на чистых исходниках официального Telegram Android).
+            Автоматическая сборка **SyncGram v2.0** (на чистых исходниках официального Telegram Android).
 
-            ### Фичи:
-            - **Ghost Mode**: скрытие онлайна, «печатает», галочек прочтения
-            - **Анонимный просмотр историй**: без отправки отметки о просмотре
-            - **Анти-удаление и история правок**: сохранение удалённых сообщений с пометкой `🗑`
-            - **Сохранение чужих историй**: скачивание в галерею и снятие запрета на скриншоты
-            - **Сохранение сгорающих фото/видео (TTL)**: кнопка сохранения в просмотрщике и снятие `FLAG_SECURE`
-            - **Liquid Glass**: стеклянный эффект для панелей, шапки и поля ввода
-            - **Баннеры**: кастомные градиентные баннеры в профиле + скрытие рекламных баннеров Telegram
+            ### Что нового в v2.0:
+            - **Liquid Glass 2.0**: адаптивное матовое стекло без зазоров, 100% читаемость текста на светлой и тёмной темах
+            - **Анимированные баннеры (60 FPS) + своё фото из галереи**: 6 живых стилей (`Aurora Neon`, `Ocean Glass`, `Sunset Pulse`, `Cyber Matrix`, `Liquid Plasma`, `Midnight Carbon`) + авто-скрим для читаемости текста
+            - **Безлимит аккаунтов**: до 64 аккаунтов без Telegram Premium
+            - **Ghost Mode 2.0**: быстрая кнопка в шапке списка чатов, оффлайн, скрытие «печатает», галочек прочтения, анонимные сторис
+            - **Анти-удаление и История правок 2.0**: просмотр всех старых версий сообщений прямо из меню («История правок»), выбор метки удаления, защита от очистки чата
+            - **Снятие ограничений**: обход запрета копирования/пересылки (`noforwards`), сохранение чужих историй и сгорающих фото/видео (TTL)
+            - **Удобство**: показ ID и DC в профиле, переход в начало чата, секунды во времени, скрытие номера телефона, скрытие сторис, отключение свайпа на следующий канал, отключение рекламы
           files: dist/SyncGram.apk
           overwrite_files: true

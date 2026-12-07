@@ -15,6 +15,7 @@ import static org.telegram.messenger.AndroidUtilities.lerp;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.animation.Animator;
+import org.telegram.syncgram.SyncGramConfig;
 import org.telegram.syncgram.SyncGramGlassHelper;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
@@ -2465,7 +2466,9 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
 
     @Override
     protected void dispatchDraw(Canvas canvas) {
-        SyncGramGlassHelper.drawLiquidGlassOverlay(canvas, getWidth(), getHeight(), false, true);
+        if (SyncGramConfig.isLiquidGlassActionBarEnabled() && !blurredBackground && Color.alpha(actionBarColor) > 0) {
+            SyncGramGlassHelper.drawLiquidGlassOverlay(canvas, getWidth(), getHeight(), false, true);
+        }
         if (drawSectionsBackground) {
             final int color = Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundGray), customHeaderAlpha / 255f);
 

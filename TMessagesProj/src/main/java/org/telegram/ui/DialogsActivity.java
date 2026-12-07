@@ -18,6 +18,7 @@ import static org.telegram.messenger.LocaleController.getString;
 import static org.telegram.ui.Components.AlertsCreator.createClearOrDeleteDialogsAlert;
 
 import android.Manifest;
+import org.telegram.syncgram.SyncGramConfig;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
@@ -3160,6 +3161,19 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         ActionBarMenu menu = actionBar.createMenu();
         menu.setTranslationX(-dp(5));
+        if (!onlySelect && SyncGramConfig.ghostQuickToggle) {
+            final ActionBarMenuItem ghostToggle = menu.addItem(9100, R.drawable.msg_secret);
+            ghostToggle.setAlpha(SyncGramConfig.ghostMode ? 1.0f : 0.45f);
+            ghostToggle.setOnClickListener(v -> {
+                SyncGramConfig.ghostMode = !SyncGramConfig.ghostMode;
+                SyncGramConfig.save();
+                ghostToggle.setAlpha(SyncGramConfig.ghostMode ? 1.0f : 0.45f);
+                BulletinFactory.of(this).createSimpleBulletin(
+                        R.raw.chats_infotip,
+                        SyncGramConfig.ghostMode ? "Ghost Mode ВКЛ (призрак активен)" : "Ghost Mode ВЫКЛ"
+                ).show();
+            });
+        }
         searchItem = menu.addItem(0, R.drawable.outline_header_search).setIsSearchField(true, false);
         searchItem.setOnClickListener(v -> {
             showSearch(true, false, true);

@@ -4575,6 +4575,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isChatNoForwards(TLRPC.Chat chat) {
+        if (SyncGramConfig.isBypassNoForwardsEnabled()) {
+            return false;
+        }
         if (chat == null) {
             return false;
         }
@@ -4600,6 +4603,9 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isUserNoForwards(TLRPC.UserFull userFull) {
+        if (SyncGramConfig.isBypassNoForwardsEnabled()) {
+            return false;
+        }
         if (userFull == null) {
             return false;
         }
@@ -19487,7 +19493,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 getMessagesStorage().markMessagesAsDeleted(key, arrayList, true, false, ChatActivity.MODE_SCHEDULED, 0);
             }
         }
-        if (clearHistoryMessages != null) {
+        if (clearHistoryMessages != null && !SyncGramConfig.isProtectClearHistoryEnabled()) {
             for (int a = 0, size = clearHistoryMessages.size(); a < size; a++) {
                 long key = clearHistoryMessages.keyAt(a);
                 int id = clearHistoryMessages.valueAt(a);
