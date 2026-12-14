@@ -127,7 +127,20 @@ public class UserConfig extends BaseController {
         if (SyncGramConfig.isUnlimitedAccountsEnabled()) {
             return MAX_ACCOUNT_COUNT;
         }
-        return hasPremiumOnAccounts() ? 5 : 3;
+        return hasPremiumOnAccounts() ? 4 : MAX_ACCOUNT_DEFAULT_COUNT;
+    }
+
+    public static boolean canAddAccount() {
+        return getActivatedAccountsCount() < getMaxAccountCount();
+    }
+
+    public static int getFirstFreeAccountSlot() {
+        for (int a = 0; a < MAX_ACCOUNT_COUNT; a++) {
+            if (!getInstance(a).isClientActivated()) {
+                return a;
+            }
+        }
+        return -1;
     }
 
     public int getNewMessageId() {

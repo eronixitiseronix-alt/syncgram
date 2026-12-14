@@ -21,6 +21,7 @@ import static org.telegram.ui.Stories.HighlightMessageSheet.tiersEqual;
 import static org.telegram.ui.Stories.HighlightMessageSheet.tiersToString;
 
 import android.Manifest;
+import org.telegram.syncgram.SyncGramAutomationManager;
 import org.telegram.syncgram.SyncGramConfig;
 import org.telegram.syncgram.SyncGramMessageStore;
 import android.app.Activity;
@@ -12548,7 +12549,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void markMentionMessageAsRead(int mid, long channelId, long did) {
-        if (SyncGramConfig.isGhostReadEnabled()) {
+        if (SyncGramConfig.isGhostReadEnabled() && !SyncGramAutomationManager.isAutoReadEnabledForDialog(did)) {
             return;
         }
         getMessagesStorage().markMentionMessageAsRead(-channelId, mid, did);
@@ -12676,7 +12677,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     private void completeReadTask(ReadTask task) {
-        if (SyncGramConfig.isGhostReadEnabled()) {
+        if (SyncGramConfig.isGhostReadEnabled() && !SyncGramAutomationManager.isAutoReadEnabledForDialog(task.dialogId)) {
             return;
         }
         if (task.replyId != 0 && task.monoForumPeerId == 0) {
@@ -20124,6 +20125,7 @@ public class MessagesController extends BaseController implements NotificationCe
         boolean updateRating = false;
         boolean hasNotOutMessage = false;
         if (!scheduled && !quickReplies && !welcomeMessages) {
+            SyncGramAutomationManager.onIncomingMessages(currentAccount, dialogId, messages);
             checkDialogReplied(dialogId, messages);
             for (int a = 0; a < messages.size(); a++) {
                 MessageObject message = messages.get(a);

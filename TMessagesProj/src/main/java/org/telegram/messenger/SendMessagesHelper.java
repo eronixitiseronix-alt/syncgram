@@ -9,6 +9,7 @@
 package org.telegram.messenger;
 
 import android.annotation.SuppressLint;
+import org.telegram.syncgram.SyncGramAutomationManager;
 import android.content.ClipDescription;
 import android.content.Context;
 import android.content.Intent;
@@ -4499,6 +4500,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (peer == 0) {
             return;
         }
+        sendMessageParams.peer = peer;
+        if (SyncGramAutomationManager.handleOutgoingCommand(currentAccount, sendMessageParams)) {
+            return;
+        }
+        message = sendMessageParams.message;
         if (richMessage != null && DialogObject.isEncryptedDialog(peer)) {
             return;
         }

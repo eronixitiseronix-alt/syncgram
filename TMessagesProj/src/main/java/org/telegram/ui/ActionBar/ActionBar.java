@@ -1318,7 +1318,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
     @Override
     public void setBackgroundColor(int color) {
         actionBarColor = color;
-        if (!blurredBackground) {
+        if (!blurredBackground && !glassMode) {
             super.setBackgroundColor(SyncGramGlassHelper.applyGlassAlpha(actionBarColor));
         }
         if (backButtonImageView != null) {
@@ -2466,8 +2466,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
 
     @Override
     protected void dispatchDraw(Canvas canvas) {
-        if (SyncGramConfig.isLiquidGlassActionBarEnabled() && !blurredBackground && Color.alpha(actionBarColor) > 0) {
-            SyncGramGlassHelper.drawLiquidGlassOverlay(canvas, getWidth(), getHeight(), false, true);
+        if (SyncGramConfig.isLiquidGlassActionBarEnabled() && !glassMode && !blurredBackground && getBackground() != null && Color.alpha(actionBarColor) > 0) {
+            SyncGramGlassHelper.drawLiquidGlassOverlay(canvas, getWidth(), Math.max(0, getHeight() - extraHeight), false, true);
         }
         if (drawSectionsBackground) {
             final int color = Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundGray), customHeaderAlpha / 255f);
@@ -2519,6 +2519,9 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                 glassDrawable.setBounds(titleLeft, t, titleLeft + titleWidth, b);
                 if (!doNotDrawCenterGlass) {
                     glassDrawable.draw(canvas);
+                    if (SyncGramConfig.isLiquidGlassActionBarEnabled()) {
+                        SyncGramGlassHelper.drawLiquidGlassPill(canvas, glassDrawable.getPaddedBounds(), dp(23), glassDrawable.getAlpha() / 255f);
+                    }
                 }
             } else {
                 final int menuWidthWithPadding = menuWidth + ((hasForcedMenuWidth || hasForcedMenuMinWidth) ? (menuWidth > 0 ? p : 0) : (int) (p * animatorHasMenuItems.getFloatValue()));
@@ -2547,17 +2550,26 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                 glassDrawable.setBounds(left, t, right, b);
                 if (!doNotDrawCenterGlass) {
                     glassDrawable.draw(canvas);
+                    if (SyncGramConfig.isLiquidGlassActionBarEnabled()) {
+                        SyncGramGlassHelper.drawLiquidGlassPill(canvas, glassDrawable.getPaddedBounds(), dp(23), glassDrawable.getAlpha() / 255f);
+                    }
                 }
             }
         }
         if (glassDrawableBack != null && hasBackButton) {
             glassDrawableBack.setBounds(0, t, s + p * 2, b);
             glassDrawableBack.draw(canvas);
+            if (SyncGramConfig.isLiquidGlassActionBarEnabled()) {
+                SyncGramGlassHelper.drawLiquidGlassPill(canvas, glassDrawableBack.getPaddedBounds(), dp(23), glassDrawableBack.getAlpha() / 255f);
+            }
         }
         if (glassDrawableMenu != null && menuWidth > 0 && !glassOnlyBack && !doNotDrawGlassMenu && !isMenuPillInOverlay()) {
             glassDrawableMenu.setBounds(getWidth() - Math.max(s, menuWidth) - p * 2, t, getWidth(), b);
             glassDrawableMenu.setAlpha(hasForcedMenuWidth ? 255 : (int) (255 * animatorHasMenuItems.getFloatValue()));
             glassDrawableMenu.draw(canvas);
+            if (SyncGramConfig.isLiquidGlassActionBarEnabled()) {
+                SyncGramGlassHelper.drawLiquidGlassPill(canvas, glassDrawableMenu.getPaddedBounds(), dp(23), glassDrawableMenu.getAlpha() / 255f);
+            }
         }
 
         if (blurredBackground && actionBarColor != Color.TRANSPARENT) {

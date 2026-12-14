@@ -44,8 +44,8 @@ public class SyncGramBannerView extends View {
     private final Paint badgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF cardRect = new RectF();
 
-    private String bannerTitle = "SyncGram v2.0";
-    private String bannerSubtitle = "Ghost Mode • Anti-Delete • Liquid Glass • 64 Аккаунта";
+    private String bannerTitle = "SyncGram v3.0";
+    private String bannerSubtitle = "Liquid Glass 3.0 • /mute • Автоответчик • 32 Акк.";
 
     public SyncGramBannerView(Context context) {
         super(context);

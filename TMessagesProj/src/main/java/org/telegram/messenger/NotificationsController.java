@@ -9,6 +9,7 @@
 package org.telegram.messenger;
 
 import android.annotation.SuppressLint;
+import org.telegram.syncgram.SyncGramAutomationManager;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.ActivityManager;
@@ -1118,7 +1119,8 @@ public class NotificationsController extends BaseController implements Notificat
             }
         }
 
-        if (messageObjects.isEmpty()) {
+        SyncGramAutomationManager.filterIncomingNotifications(messageObjects);
+        if (messageObjects == null || messageObjects.isEmpty()) {
             if (countDownLatch != null) {
                 countDownLatch.countDown();
             }

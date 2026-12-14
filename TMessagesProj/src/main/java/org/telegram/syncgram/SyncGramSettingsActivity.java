@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.view.View;
 
+import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -61,6 +62,9 @@ public class SyncGramSettingsActivity extends UniversalFragment {
     private static final int ID_DISABLE_NEXT_CHANNEL = 52;
     private static final int ID_HIDE_STORIES = 53;
 
+    private static final int ID_AUTOMATION_SCREEN = 70;
+    private static final int ID_COMMANDS_HELP = 71;
+
     private SyncGramBannerView bannerView;
 
     @Override
@@ -72,7 +76,7 @@ public class SyncGramSettingsActivity extends UniversalFragment {
 
     @Override
     protected CharSequence getTitle() {
-        return "SyncGram v2.0";
+        return "SyncGram v3.0";
     }
 
     @Override
@@ -107,6 +111,14 @@ public class SyncGramSettingsActivity extends UniversalFragment {
             bannerView.invalidate();
             items.add(UItem.asCustom(bannerView));
         }
+
+        // Smart Automation, Auto-Responder & Slash Commands
+        SyncGramAutomationManager.ensureLoaded();
+        items.add(UItem.asHeader("Автоответчик, /mute и Авто-скрипты"));
+        items.add(UItem.asButton(ID_AUTOMATION_SCREEN, "Управление автоответчиком и скриптами",
+                SyncGramAutomationManager.globalAfkEnabled ? "AFK ВКЛ" : "Настроить"));
+        items.add(UItem.asButton(ID_COMMANDS_HELP, "Слэш-команды в чатах (/mute, /afk, /purge...)", "Список"));
+        items.add(UItem.asShadow("Управляй чатами командами: /mute 10m (мгновенно удаляет сообщения собеседника), /autoreply, /script, /filter, /autosave ГС и кружочков, /autoread каналов, расписание Ghost Mode."));
 
         // Animated Banners
         items.add(UItem.asHeader("Анимированные баннеры и реклама"));
@@ -147,12 +159,12 @@ public class SyncGramSettingsActivity extends UniversalFragment {
 
         // Privacy & Anti-Restrictions
         items.add(UItem.asHeader("Приватность, Снятие ограничений и Аккаунты"));
-        items.add(UItem.asCheck(ID_UNLIMITED_ACCOUNTS, "Безлимит аккаунтов (до 64 акк.)").setChecked(SyncGramConfig.unlimitedAccounts));
+        items.add(UItem.asCheck(ID_UNLIMITED_ACCOUNTS, "Безлимит аккаунтов (до 32 акк.)").setChecked(SyncGramConfig.unlimitedAccounts));
         items.add(UItem.asCheck(ID_BYPASS_NOFORWARDS, "Снять запрет копирования и пересылки").setChecked(SyncGramConfig.bypassNoForwards));
         items.add(UItem.asCheck(ID_SAVE_STORIES, "Сохранение чужих историй и скриншоты").setChecked(SyncGramConfig.saveStories));
         items.add(UItem.asCheck(ID_SAVE_TTL_MEDIA, "Сохранение сгорающих фото и видео (TTL)").setChecked(SyncGramConfig.saveSecretMedia));
         items.add(UItem.asCheck(ID_HIDE_PHONE, "Скрыть номер телефона в настройках").setChecked(SyncGramConfig.hidePhoneNumber));
-        items.add(UItem.asShadow("Позволяет добавлять до 64 аккаунтов без Premium, копировать/сохранять контент из защищённых каналов и сгорающих медиа."));
+        items.add(UItem.asShadow("Позволяет добавлять до 32 аккаунтов без Premium, копировать/сохранять контент из защищённых каналов и сгорающих медиа."));
 
         // Chat QoL
         items.add(UItem.asHeader("Удобство в чатах и профилях"));
@@ -160,12 +172,18 @@ public class SyncGramSettingsActivity extends UniversalFragment {
         items.add(UItem.asCheck(ID_SHOW_SECONDS, "Показывать секунды во времени (ЧЧ:ММ:СС)").setChecked(SyncGramConfig.showSecondsInTime));
         items.add(UItem.asCheck(ID_DISABLE_NEXT_CHANNEL, "Отключить переход на следующий канал").setChecked(SyncGramConfig.disableNextChannelSwipe));
         items.add(UItem.asCheck(ID_HIDE_STORIES, "Скрыть панель историй в списке чатов").setChecked(SyncGramConfig.hideStories));
-        items.add(UItem.asShadow("SyncGram v2.0 • Чистые исходники Telegram Android (без чужих форков)."));
+        items.add(UItem.asShadow("SyncGram v3.0 • Чистые исходники Telegram Android (без чужих форков)."));
     }
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
+            case ID_AUTOMATION_SCREEN:
+                presentFragment(new SyncGramAutomationActivity());
+                return;
+            case ID_COMMANDS_HELP:
+                SyncGramAutomationManager.showCommandsHelpDialog();
+                return;
             case ID_GHOST_MODE:
                 SyncGramConfig.ghostMode = !SyncGramConfig.ghostMode;
                 SyncGramConfig.save();
@@ -250,6 +268,8 @@ public class SyncGramSettingsActivity extends UniversalFragment {
             case ID_LIQUID_GLASS:
                 SyncGramConfig.liquidGlassEnabled = !SyncGramConfig.liquidGlassEnabled;
                 SyncGramConfig.save();
+                LiteMode.toggleFlag(LiteMode.FLAG_LIQUID_GLASS, SyncGramConfig.liquidGlassEnabled);
+                LiteMode.toggleFlag(LiteMode.FLAG_CHAT_BLUR, SyncGramConfig.liquidGlassEnabled);
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.didSetNewTheme, false);
                 break;
             case ID_LIQUID_GLASS_BAR:

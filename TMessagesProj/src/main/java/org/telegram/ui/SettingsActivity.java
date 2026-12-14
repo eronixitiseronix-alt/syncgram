@@ -786,10 +786,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
-        if (accountNumbers.size() > 0) {
-            items.add(UItem.asHeader(getString(R.string.SettingsAccounts)));
+        if (accountNumbers.size() > 0 || UserConfig.canAddAccount()) {
+            items.add(UItem.asHeader(getString(R.string.SettingsAccounts) + " (" + UserConfig.getActivatedAccountsCount() + "/" + UserConfig.getMaxAccountCount() + ")"));
             for (int i = 0; i < accountNumbers.size(); ++i) {
                 items.add(AccountCell.Factory.of(i, accountNumbers.get(i)));
+            }
+            if (UserConfig.canAddAccount()) {
+                items.add(SettingCell.Factory.of(101, 0xFF00BBF9, 0xFF3A86FF, R.drawable.outline_add_account, getString(R.string.AddAccount), "Свободно слотов: " + (UserConfig.getMaxAccountCount() - UserConfig.getActivatedAccountsCount())));
             }
             items.add(UItem.asShadow(null));
         }
@@ -801,7 +804,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
-        items.add(SettingCell.Factory.of(100, 0xFF7B2CBF, 0xFF00BBF9, R.drawable.settings_features, "SyncGram Settings", SyncGramConfig.ghostMode ? "Ghost Mode ON • Liquid Glass 2.0" : "Ghost Mode, Баннеры, Liquid Glass, 64 акк."));
+        items.add(SettingCell.Factory.of(100, 0xFF7B2CBF, 0xFF00BBF9, R.drawable.settings_features, "SyncGram Settings", SyncGramConfig.isGhostModeActive() ? "Ghost Mode ON • Liquid Glass 3.0" : "Автоответчик, /mute, Liquid Glass 3.0, 32 акк."));
         items.add(UItem.asShadow(null));
 
         items.add(SettingCell.Factory.of(1, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_account, getString(R.string.SettingsAccount), getString(R.string.SettingsAccountInfo)));
@@ -927,6 +930,14 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         switch (item.id) {
             case 100:
                 presentSettingFragment(new SyncGramSettingsActivity());
+                break;
+            case 101:
+                if (UserConfig.canAddAccount()) {
+                    int slot = UserConfig.getFirstFreeAccountSlot();
+                    if (slot >= 0) {
+                        presentFragment(new LoginActivity(slot));
+                    }
+                }
                 break;
             case 1:
                 presentSettingFragment(new UserInfoActivity());

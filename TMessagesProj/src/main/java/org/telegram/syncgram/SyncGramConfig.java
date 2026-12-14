@@ -162,24 +162,29 @@ public final class SyncGramConfig {
                 .apply();
     }
 
+    public static boolean isGhostModeActive() {
+        ensureLoaded();
+        return ghostMode || SyncGramAutomationManager.isScheduledGhostActiveNow();
+    }
+
     public static boolean isGhostReadEnabled() {
         ensureLoaded();
-        return ghostMode && ghostDontReadMessages;
+        return isGhostModeActive() && ghostDontReadMessages;
     }
 
     public static boolean isGhostTypingEnabled() {
         ensureLoaded();
-        return ghostMode && ghostDontSendTyping;
+        return isGhostModeActive() && ghostDontSendTyping;
     }
 
     public static boolean isGhostOfflineEnabled() {
         ensureLoaded();
-        return ghostMode && ghostOfflineStatus;
+        return isGhostModeActive() && ghostOfflineStatus;
     }
 
     public static boolean isAnonymousStoriesEnabled() {
         ensureLoaded();
-        return ghostAnonymousStories || ghostMode;
+        return ghostAnonymousStories || isGhostModeActive();
     }
 
     public static boolean isSaveDeletedEnabled() {

@@ -19545,9 +19545,6 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     @Override
     protected void dispatchDraw(Canvas canvas) {
-        if (SyncGramConfig.isLiquidGlassInputBarEnabled()) {
-            SyncGramGlassHelper.drawLiquidGlassOverlay(canvas, getMeasuredWidth(), getMeasuredHeight(), true, false);
-        }
         if (emojiView == null || emojiView.getVisibility() != View.VISIBLE || emojiView.getStickersExpandOffset() == 0) {
             super.dispatchDraw(canvas);
             if (newVoiceActive && audioTimelineView != null && audioTimelineView.getTrimProgress() > 0) {

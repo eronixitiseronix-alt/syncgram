@@ -17,6 +17,8 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 
+import org.telegram.syncgram.SyncGramConfig;
+import org.telegram.syncgram.SyncGramGlassHelper;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.blur3.BlurredBackgroundWithFadeDrawable;
@@ -285,8 +287,14 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
         tmpRect.offset(0, blurTop + (int) bubbleInputTranlationY);
 
         blurredBackgroundDrawable.setBounds(tmpRect);
-        if (drawInputBackground)
+        if (drawInputBackground) {
             blurredBackgroundDrawable.draw(canvas);
+            if (SyncGramConfig.isLiquidGlassInputBarEnabled()) {
+                Rect pillBounds = blurredBackgroundDrawable.getPaddedBounds();
+                float pillRadius = Math.min(dp(INPUT_BUBBLE_RADIUS), pillBounds.height() / 2f);
+                SyncGramGlassHelper.drawLiquidGlassPill(canvas, pillBounds, pillRadius, blurredBackgroundDrawable.getAlpha() / 255f);
+            }
+        }
         if (dictationDrawer != null && drawInputBackground) { // [DICTATION] glow above the island's glass, under its content
             dictationDrawer.draw(canvas, blurredBackgroundDrawable.getPaddedBounds());
         }

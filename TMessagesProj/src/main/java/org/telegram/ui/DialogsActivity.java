@@ -3163,14 +3163,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         menu.setTranslationX(-dp(5));
         if (!onlySelect && SyncGramConfig.ghostQuickToggle) {
             final ActionBarMenuItem ghostToggle = menu.addItem(9100, R.drawable.msg_secret);
-            ghostToggle.setAlpha(SyncGramConfig.ghostMode ? 1.0f : 0.45f);
+            ghostToggle.setAlpha(SyncGramConfig.isGhostModeActive() ? 1.0f : 0.45f);
             ghostToggle.setOnClickListener(v -> {
                 SyncGramConfig.ghostMode = !SyncGramConfig.ghostMode;
                 SyncGramConfig.save();
-                ghostToggle.setAlpha(SyncGramConfig.ghostMode ? 1.0f : 0.45f);
+                ghostToggle.setAlpha(SyncGramConfig.isGhostModeActive() ? 1.0f : 0.45f);
                 BulletinFactory.of(this).createSimpleBulletin(
                         R.raw.chats_infotip,
-                        SyncGramConfig.ghostMode ? "Ghost Mode ВКЛ (призрак активен)" : "Ghost Mode ВЫКЛ"
+                        SyncGramConfig.isGhostModeActive() ? "Ghost Mode ВКЛ (призрак активен)" : "Ghost Mode ВЫКЛ"
                 ).show();
             });
         }
