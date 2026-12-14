@@ -18,9 +18,9 @@ import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
-import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SendMessagesHelper;
@@ -619,7 +619,7 @@ public final class SyncGramAutomationManager {
 
     private static void scheduleInstantDelete(final int currentAccount, final long dialogId, final MessageObject msg, final boolean deleteForBothSides) {
         final MessagesController mc = MessagesController.getInstance(currentAccount);
-        mc.getMessagesStorage().getStorageQueue().postRunnable(() -> AndroidUtilities.runOnUIThread(() -> {
+        MessagesStorage.getInstance(currentAccount).getStorageQueue().postRunnable(() -> AndroidUtilities.runOnUIThread(() -> {
             try {
                 ArrayList<Integer> ids = new ArrayList<>(1);
                 ids.add(msg.getId());
